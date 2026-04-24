@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Лабораторная работа 12 — Современный доступный дашборд</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: rgba(255, 255, 255, 0.95);
+      --surface-strong: #ffffff;
+      --surface-soft: #eef4ff;
+      --text: #122033;
+      --muted: #607086;
+      --border: #d9e3ef;
+      --primary: #2563eb;
+      --primary-strong: #1d4ed8;
+      --success: #16a34a;
+      --warning: #f59e0b;
+      --danger: #dc2626;
+      --violet: #7c3aed;
+      --focus: #2563eb;
+      --shadow: 0 18px 50px rgba(15, 23, 42, 0.08);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 16px;
+      --font-size: 16px;
+      --sidebar-width: 270px;
+    }
+
+    * { box-sizing: border-box; }
+    html { font-size: var(--font-size); }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(37, 99, 235, 0.12), transparent 28%),
+        radial-gradient(circle at top right, rgba(124, 58, 237, 0.10), transparent 24%),
+        var(--bg);
+      color: var(--text);
+      min-width: 1366px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 12px;
+      top: -50px;
+      background: #000;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      z-index: 9999;
+      text-decoration: none;
+    }
+    .skip-link:focus { top: 10px; }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: var(--sidebar-width) 1fr;
+      gap: 24px;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .sidebar {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: sticky;
+      top: 24px;
+      height: calc(100vh - 48px);
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.1rem;
+      box-shadow: 0 12px 24px rgba(37, 99, 235, 0.25);
+    }
+
+    .brand-title {
+      font-size: 1.18rem;
+      font-weight: 700;
+    }
+
+    .muted { color: var(--muted); }
+
+    .menu {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .menu button {
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      padding: 14px 15px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 0.98rem;
+      font-weight: 600;
+      transition: 0.2s ease;
+    }
+
+    .menu button:hover,
+    .menu button.active {
+      background: var(--surface-soft);
+      border-color: #cdddff;
+      color: var(--primary-strong);
+      transform: translateX(3px);
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.65);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2, .card h3 {
+      margin: 0 0 10px;
+    }
+
+    .mode-switch {
+      display: grid;
+      gap: 10px;
+    }
+
+    button, select {
+      border: 1px solid var(--border);
+      background: var(--surface-strong);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: 0.2s ease;
+    }
+
+    button:hover, select:hover {
+      transform: translateY(-1px);
+      border-color: #c2d4ea;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-strong));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .status-box {
+      margin-top: auto;
+      border-radius: 16px;
+      padding: 14px;
+      background: var(--surface-soft);
+      border: 1px solid #d8e6ff;
+      font-size: 0.95rem;
+    }
+
+    .main {
+      display: grid;
+      gap: 22px;
+      align-content: start;
+    }
+
+    .topbar {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,.65);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 24px;
+      z-index: 10;
+    }
+
+    .topbar h1 {
+      margin: 0 0 6px;
+      font-size: 1.9rem;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .page {
+      display: none;
+      gap: 20px;
+      animation: fadePage 0.25s ease;
+    }
+
+    .page.active {
+      display: grid;
+    }
+
+    @keyframes fadePage {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 18px;
+    }
+
+    .hero-banner {
+      padding: 28px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, #1d4ed8, #7c3aed);
+      color: #fff;
+      box-shadow: 0 20px 40px rgba(37, 99, 235, 0.22);
+    }
+
+    .hero-banner h2 {
+      margin: 0 0 10px;
+      font-size: 1.8rem;
+    }
+
+    .hero-banner p {
+      margin: 0;
+      line-height: 1.55;
+      color: rgba(255,255,255,0.92);
+    }
+
+    .hero-side {
+      display: grid;
+      gap: 18px;
+    }
+
+    .mini-stat {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.6);
+      box-shadow: var(--shadow);
+    }
+
+    .mini-stat strong {
+      font-size: 1.3rem;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 18px;
+    }
+
+    .grid-2-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .kpi-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::after {
+      content: "";
+      position: absolute;
+      right: -24px;
+      top: -24px;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: rgba(37, 99, 235, 0.08);
+    }
+
+    .kpi-value {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .ok { background: rgba(22, 163, 74, 0.12); color: var(--success); }
+    .warn { background: rgba(245, 158, 11, 0.15); color: #b45309; }
+    .danger { background: rgba(220, 38, 38, 0.14); color: var(--danger); }
+    .violet { background: rgba(124, 58, 237, 0.12); color: var(--violet); }
+
+    .chart {
+      height: 310px;
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+      padding: 18px 10px 8px;
+      border-radius: 16px;
+      background: linear-gradient(to top, rgba(37, 99, 235, 0.06), transparent);
+      overflow: hidden;
+    }
+
+    .bar-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .bar {
+      width: 100%;
+      max-width: 56px;
+      border-radius: 16px 16px 10px 10px;
+      background: linear-gradient(180deg, #60a5fa, var(--primary));
+      min-height: 34px;
+      position: relative;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
+    }
+
+    .bar.warning { background: linear-gradient(180deg, #facc15, var(--warning)); }
+    .bar.danger { background: linear-gradient(180deg, #fb7185, var(--danger)); }
+
+    .bar span {
+      position: absolute;
+      top: -24px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .ring-wrap {
+      display: grid;
+      place-items: center;
+      min-height: 310px;
+    }
+
+    .ring {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: conic-gradient(var(--success) 0 58%, var(--warning) 58% 82%, var(--danger) 82% 100%);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .ring::before {
+      content: "";
+      width: 128px;
+      height: 128px;
+      border-radius: 50%;
+      background: var(--surface-strong);
+      position: absolute;
+    }
+
+    .ring-center {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+
+    .ring-center strong {
+      display: block;
+      font-size: 2rem;
+    }
+
+    .legend {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 13px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-soft);
+      font-size: 0.9rem;
+      position: sticky;
+      top: 0;
+    }
+
+    .subtitles {
+      min-height: 86px;
+      display: flex;
+      align-items: center;
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: var(--surface-soft);
+    }
+
+    .notification-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .notification-item {
+      border-radius: 16px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-strong);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .meter {
+      width: 100%;
+      height: 16px;
+      border-radius: 999px;
+      background: #e5edf7;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 76%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--warning), var(--danger));
+    }
+
+    .toast-region {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      width: 370px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 1000;
+    }
+
+    .toast {
+      background: #111827;
+      color: #fff;
+      border-radius: 18px;
+      padding: 14px 16px;
+      box-shadow: 0 18px 40px rgba(0,0,0,.28);
+      border-left: 6px solid var(--danger);
+      animation: slideIn .25s ease;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateY(12px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .pulse {
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, .35); }
+      70% { box-shadow: 0 0 0 20px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    .flash {
+      animation: flashSafe .8s steps(1, end) 3;
+    }
+
+    @keyframes flashSafe {
+      0%, 100% { background: var(--surface); }
+      50% { background: #fee2e2; }
+    }
+
+    .sound-reliant.hidden { display: none !important; }
+    .always-visible-sound-state { display: none; font-weight: 700; color: var(--danger); }
+
+    .visually-hidden {
+      position: absolute !important;
+      height: 1px; width: 1px;
+      overflow: hidden;
+      clip: rect(1px, 1px, 1px, 1px);
+      white-space: nowrap;
+    }
+
+    body.low-vision {
+      --bg: #050505;
+      --surface: #101010;
+      --surface-strong: #151515;
+      --surface-soft: #1b1b1b;
+      --text: #ffe14d;
+      --muted: #ffffff;
+      --border: #ffe14d;
+      --primary: #ffe14d;
+      --primary-strong: #ffc400;
+      --success: #8bffaf;
+      --warning: #ffe38b;
+      --danger: #ff9b9b;
+      --violet: #b9a2ff;
+      --focus: #00e5ff;
+      --shadow: none;
+      --font-size: 20px;
+    }
+
+    body.low-vision .hero-banner {
+      background: linear-gradient(135deg, #1a1a1a, #333333);
+      border: 2px solid #ffe14d;
+      color: #ffe14d;
+      box-shadow: none;
+    }
+
+    body.low-vision .bar {
+      background: linear-gradient(180deg, #fff18f, #ffe14d);
+      color: #111;
+    }
+    body.low-vision .bar.warning { background: linear-gradient(180deg, #fff0b7, #ffd166); }
+    body.low-vision .bar.danger { background: linear-gradient(180deg, #ffb0b0, #ff8b8b); }
+    body.low-vision .ring::before { background: #151515; }
+    body.low-vision .toast {
+      background: #000;
+      color: #ffe14d;
+      border-left-color: #ffe14d;
+    }
+
+    body.hard-hearing .sound-reliant { display: none !important; }
+    body.hard-hearing .always-visible-sound-state {
+      display: inline-flex !important;
+      align-items: center;
+      gap: 8px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Перейти к основному содержимому</a>
+
+  <div class="app">
+    <aside class="sidebar" aria-label="Боковая навигация">
+      <div class="brand-wrap">
+        <div class="brand-icon">AD</div>
+        <div>
+          <div class="brand-title">Access Dashboard</div>
+          <div class="muted">Лабораторная работа №12</div>
+        </div>
+      </div>
+
+      <nav class="menu" aria-label="Разделы сайта">
+        <button class="nav-btn active" data-page="overviewPage">Обзор</button>
+        <button class="nav-btn" data-page="metricsPage">Метрики</button>
+        <button class="nav-btn" data-page="eventsPage">События</button>
+        <button class="nav-btn" data-page="accessibilityPage">Доступность</button>
+      </nav>
+
+      <div class="card" aria-label="Переключение режимов">
+        <h3>Режим интерфейса</h3>
+        <div class="mode-switch">
+          <button id="modeBase" class="primary">Обычный</button>
+          <button id="modeLowVision">Слабовидящие</button>
+          <button id="modeHardHearing">Слабослышащие</button>
+        </div>
+      </div>
+
+      <div class="status-box" id="soundStatus" aria-live="polite">
+        Звук: включён
+      </div>
+    </aside>
+
+    <main class="main" id="main-content">
+      <section class="topbar" aria-label="Верхняя панель">
+        <div>
+          <h1 id="pageTitle">Дашборд мониторинга</h1>
+          <div class="muted" id="pageSubtitle">Современный многостраничный интерфейс с разными экранами</div>
+        </div>
+        <div class="topbar-actions">
+          <label>
+            <span class="visually-hidden">Фильтр по периоду</span>
+            <select id="periodSelect" aria-label="Фильтр по периоду">
+              <option value="today">Сегодня</option>
+              <option value="week">Неделя</option>
+              <option value="month">Месяц</option>
+            </select>
+          </label>
+          <button id="simulateWarning">Предупреждение</button>
+          <button id="simulateCritical" class="primary">Критическое событие</button>
+          <button id="toggleSound" class="sound-reliant">Отключить звук</button>
+          <div class="always-visible-sound-state" aria-live="polite">🔇 Звук отключён</div>
+        </div>
+      </section>
+
+      <section class="page active" id="overviewPage">
+        <div class="hero">
+          <article class="hero-banner">
+            <h2>Универсальный дашборд для трёх групп пользователей</h2>
+            <p>
+              Этот интерфейс показывает, как один и тот же дашборд можно адаптировать для обычных пользователей,
+              слабовидящих и слабослышащих. Здесь уже есть отдельные страницы: обзор, метрики, события и доступность.
+            </p>
+          </article>
+          <div class="hero-side">
+            <article class="mini-stat">
+              <div>
+                <div class="muted">Активный режим</div>
+                <strong id="currentModeLabel">Обычный</strong>
+              </div>
+              <span class="chip violet">UI</span>
+            </article>
+            <article class="mini-stat">
+              <div>
+                <div class="muted">Текущий период</div>
+                <strong id="periodLabel">Сегодня</strong>
+              </div>
+              <span class="chip ok">Live</span>
+            </article>
+          </div>
+        </div>
+
+        <div class="grid-4" aria-label="Основные показатели">
+          <article class="card kpi-card" role="region" aria-label="Карточка общего уровня производительности">
+            <div class="muted">Общий KPI</div>
+            <div class="kpi-value" id="kpi1">94%</div>
+            <div class="status-row"><span class="chip ok">Норма</span><span class="muted">+4.2%</span></div>
+          </article>
+          <article class="card kpi-card" role="region" aria-label="Карточка активных объектов">
+            <div class="muted">Активные объекты</div>
+            <div class="kpi-value" id="kpi2">128</div>
+            <div class="status-row"><span class="chip ok">Стабильно</span><span class="muted">+12</span></div>
+          </article>
+          <article class="card kpi-card" role="region" aria-label="Карточка предупреждений">
+            <div class="muted">Предупреждения</div>
+            <div class="kpi-value" id="kpi3">7</div>
+            <div class="status-row"><span class="chip warn">Есть риск</span><span class="muted">2 новых</span></div>
+          </article>
+          <article class="card kpi-card" role="region" aria-label="Карточка критических событий" id="criticalCard">
+            <div class="muted">Критические события</div>
+            <div class="kpi-value" id="kpi4">3</div>
+            <div class="status-row"><span class="chip danger">Срочно</span><span class="muted">нужна реакция</span></div>
+          </article>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <h2>Что здесь уже реализовано</h2>
+            <div class="notification-list">
+              <div class="notification-item"><strong>Обзор</strong><span class="muted">главная страница с KPI и статусом</span></div>
+              <div class="notification-item"><strong>Метрики</strong><span class="muted">график, круговая диаграмма, таблица</span></div>
+              <div class="notification-item"><strong>События</strong><span class="muted">список инцидентов и действия</span></div>
+              <div class="notification-item"><strong>Доступность</strong><span class="muted">WCAG, ARIA, журнал, субтитры</span></div>
+            </div>
+          </article>
+          <article class="card">
+            <h2>Переходы между экранами</h2>
+            <p class="muted">Теперь разделы слева открывают отдельные экраны, а не просто прокручивают один длинный блок.</p>
+            <button class="primary quick-open" data-page="metricsPage">Открыть метрики</button>
+            <button class="quick-open" data-page="eventsPage" style="margin-top:10px;">Открыть события</button>
+            <button class="quick-open" data-page="accessibilityPage" style="margin-top:10px;">Открыть доступность</button>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="metricsPage">
+        <div class="grid-2">
+          <article class="card" role="region" aria-label="График метрики по времени">
+            <h2>График метрики по времени</h2>
+            <div class="muted">Для слабовидящих ниже есть текстовое и табличное дублирование</div>
+            <div class="chart" id="chartBars" aria-hidden="true"></div>
+          </article>
+
+          <article class="card" role="region" aria-label="Круговая диаграмма статусов">
+            <h2>Статусы и распределение</h2>
+            <div class="ring-wrap">
+              <div>
+                <div class="ring" aria-hidden="true">
+                  <div class="ring-center">
+                    <strong>128</strong>
+                    <div class="muted">событий</div>
+                  </div>
+                </div>
+                <div class="legend">
+                  <div class="legend-item"><div class="legend-left"><span class="dot" style="background: var(--success);"></span><span>Норма</span></div><strong>58%</strong></div>
+                  <div class="legend-item"><div class="legend-left"><span class="dot" style="background: var(--warning);"></span><span>Предупреждение</span></div><strong>24%</strong></div>
+                  <div class="legend-item"><div class="legend-left"><span class="dot" style="background: var(--danger);"></span><span>Критично</span></div><strong>18%</strong></div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <article class="card">
+          <h2>Таблица данных для дубля графика</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Время</th>
+                  <th>Значение</th>
+                  <th>Комментарий</th>
+                </tr>
+              </thead>
+              <tbody id="metricTableBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section class="page" id="eventsPage">
+        <div class="grid-2-equal">
+          <article class="card">
+            <h2>Живые события</h2>
+            <div class="table-wrap" style="max-height: 420px; overflow:auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Время</th>
+                    <th>Объект</th>
+                    <th>Значение</th>
+                    <th>Статус</th>
+                  </tr>
+                </thead>
+                <tbody id="eventTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <h2>Панель реакции</h2>
+            <div class="notification-list">
+              <div class="notification-item">
+                <div>
+                  <strong>Критический алерт</strong>
+                  <div class="muted">Красная рамка, toast, лог, анимация</div>
+                </div>
+                <span class="chip danger">Active</span>
+              </div>
+              <div class="notification-item">
+                <div>
+                  <strong>Визуальный уровень события</strong>
+                  <div class="meter"><div class="meter-fill"></div></div>
+                </div>
+              </div>
+              <div class="notification-item">
+                <div>
+                  <strong>Звуковая зависимость</strong>
+                  <div class="muted">В режиме слабослышащих полностью отключается</div>
+                </div>
+                <span class="chip warn">Alt UI</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="accessibilityPage">
+        <div class="grid-2-equal">
+          <article class="card">
+            <h2>Доступность и альтернативные уведомления</h2>
+            <div class="subtitles" id="subtitleBox" aria-live="polite">
+              Субтитры и текстовые уведомления появятся здесь.
+            </div>
+            <div style="height: 14px"></div>
+            <div class="notification-list">
+              <div class="notification-item"><strong>Клавиатурная навигация</strong><span class="chip ok">Tab / Enter / Esc</span></div>
+              <div class="notification-item"><strong>ARIA-метки</strong><span class="chip ok">Есть</span></div>
+              <div class="notification-item"><strong>Контрастный режим</strong><span class="chip warn" id="contrastState">Выкл</span></div>
+              <div class="notification-item"><strong>Звук</strong><span class="chip ok" id="soundChip">Вкл</span></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <h2>История уведомлений</h2>
+            <div class="table-wrap" style="max-height: 360px; overflow:auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Время</th>
+                    <th>Сообщение</th>
+                  </tr>
+                </thead>
+                <tbody id="logBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+
+        <article class="card">
+          <h2>Что показать преподавателю</h2>
+          <div class="grid-4">
+            <div class="notification-item"><strong>WCAG 2.1 AA</strong><span class="muted">контраст и клавиатура</span></div>
+            <div class="notification-item"><strong>Слабовидящие</strong><span class="muted">крупный текст и вибрация</span></div>
+            <div class="notification-item"><strong>Слабослышащие</strong><span class="muted">toast, лог, мигание</span></div>
+            <div class="notification-item"><strong>Universal Design</strong><span class="muted">одна система — три адаптации</span></div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="false"></div>
+
+  <script>
+    const chartData = [72, 81, 76, 92, 88, 95, 79];
+    const labels = ['08:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00'];
+
+    const initialEvents = [
+      { time: '09:21', object: 'Объект A', value: 72, status: 'Норма' },
+      { time: '10:03', object: 'Объект B', value: 87, status: 'Предупреждение' },
+      { time: '10:17', object: 'Объект C', value: 94, status: 'Критично' },
+      { time: '11:08', object: 'Объект A', value: 76, status: 'Норма' },
+      { time: '11:14', object: 'Объект D', value: 91, status: 'Критично' }
+    ];
+
+    let soundEnabled = true;
+    let currentMode = 'base';
+    let currentPage = 'overviewPage';
+    const events = [...initialEvents];
+    const logs = [];
+
+    const pageMeta = {
+      overviewPage: {
+        title: 'Дашборд мониторинга',
+        subtitle: 'Современный главный экран с KPI и быстрыми переходами'
+      },
+      metricsPage: {
+        title: 'Метрики',
+        subtitle: 'Отдельный экран с графиками, круговой диаграммой и таблицей'
+      },
+      eventsPage: {
+        title: 'События',
+        subtitle: 'Экран с инцидентами, реакцией и визуальными сигналами'
+      },
+      accessibilityPage: {
+        title: 'Доступность',
+        subtitle: 'Экран с WCAG, ARIA, субтитрами и журналом уведомлений'
+      }
+    };
+
+    const chartBars = document.getElementById('chartBars');
+    const eventTableBody = document.getElementById('eventTableBody');
+    const metricTableBody = document.getElementById('metricTableBody');
+    const logBody = document.getElementById('logBody');
+    const toastRegion = document.getElementById('toastRegion');
+    const subtitleBox = document.getElementById('subtitleBox');
+    const criticalCard = document.getElementById('criticalCard');
+    const soundStatus = document.getElementById('soundStatus');
+    const soundChip = document.getElementById('soundChip');
+    const contrastState = document.getElementById('contrastState');
+    const pageTitle = document.getElementById('pageTitle');
+    const pageSubtitle = document.getElementById('pageSubtitle');
+    const periodLabel = document.getElementById('periodLabel');
+    const currentModeLabel = document.getElementById('currentModeLabel');
+    const navButtons = document.querySelectorAll('.nav-btn');
+    const pages = document.querySelectorAll('.page');
+    const quickButtons = document.querySelectorAll('.quick-open');
+
+    function renderChart() {
+      chartBars.innerHTML = '';
+      chartData.forEach((value, index) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'bar-wrap';
+
+        const bar = document.createElement('div');
+        const type = value >= 90 ? 'danger' : value >= 85 ? 'warning' : '';
+        bar.className = `bar ${type}`.trim();
+        bar.style.height = `${Math.max(40, value * 2)}px`;
+        bar.setAttribute('role', 'img');
+        bar.setAttribute('aria-label', `${labels[index]} значение ${value}`);
+
+        const valueLabel = document.createElement('span');
+        valueLabel.textContent = value;
+        bar.appendChild(valueLabel);
+
+        const text = document.createElement('div');
+        text.className = 'muted';
+        text.textContent = labels[index];
+
+        wrap.appendChild(bar);
+        wrap.appendChild(text);
+        chartBars.appendChild(wrap);
+      });
+    }
+
+    function renderMetricTable() {
+      metricTableBody.innerHTML = '';
+      chartData.forEach((value, index) => {
+        const tr = document.createElement('tr');
+        const comment = value >= 90 ? 'Критическое значение' : value >= 85 ? 'Предупреждение' : 'Норма';
+        tr.innerHTML = `
+          <td>${labels[index]}</td>
+          <td>${value}</td>
+          <td>${comment}</td>
+        `;
+        metricTableBody.appendChild(tr);
+      });
+    }
+
+    function renderEvents() {
+      eventTableBody.innerHTML = '';
+      events.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${item.time}</td>
+          <td>${item.object}</td>
+          <td>${item.value}</td>
+          <td>${item.status}</td>
+        `;
+        eventTableBody.appendChild(tr);
+      });
+    }
+
+    function renderLogs() {
+      logBody.innerHTML = '';
+      logs.slice().reverse().forEach(item => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${item.time}</td><td>${item.message}</td>`;
+        logBody.appendChild(tr);
+      });
+    }
+
+    function addLog(message) {
+      const now = new Date();
+      const time = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+      logs.push({ time, message });
+      subtitleBox.textContent = message;
+      renderLogs();
+    }
+
+    function showToast(message, isCritical = false) {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.style.borderLeftColor = isCritical ? 'var(--danger)' : 'var(--warning)';
+      toast.textContent = message;
+      toastRegion.appendChild(toast);
+      setTimeout(() => toast.remove(), 3500);
+    }
+
+    function playBeep() {
+      if (!soundEnabled || currentMode === 'hard-hearing') return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = ctx.createOscillator();
+        const gain = ctx.createGain();
+        oscillator.type = 'sine';
+        oscillator.frequency.value = 880;
+        gain.gain.value = 0.03;
+        oscillator.connect(gain);
+        gain.connect(ctx.destination);
+        oscillator.start();
+        oscillator.stop(ctx.currentTime + 0.2);
+      } catch (error) {
+        console.log('Аудио недоступно');
+      }
+    }
+
+    function safeVibrate() {
+      if (navigator.vibrate && currentMode === 'low-vision') {
+        navigator.vibrate([180, 100, 180]);
+      }
+    }
+
+    function flashAlert() {
+      criticalCard.classList.remove('flash');
+      void criticalCard.offsetWidth;
+      criticalCard.classList.add('flash');
+    }
+
+    function pulseAlert() {
+      criticalCard.classList.remove('pulse');
+      void criticalCard.offsetWidth;
+      criticalCard.classList.add('pulse');
+      setTimeout(() => criticalCard.classList.remove('pulse'), 3000);
+    }
+
+    function updateSoundUI() {
+      soundStatus.textContent = currentMode === 'hard-hearing'
+        ? 'Звук: отключён по режиму слабослышащих'
+        : `Звук: ${soundEnabled ? 'включён' : 'отключён'}`;
+
+      soundChip.textContent = currentMode === 'hard-hearing' ? 'Off' : (soundEnabled ? 'Вкл' : 'Выкл');
+      soundChip.className = `chip ${currentMode === 'hard-hearing' || !soundEnabled ? 'danger' : 'ok'}`;
+    }
+
+    function triggerEvent(type) {
+      const critical = type === 'critical';
+      const value = critical ? 96 : 87;
+      const status = critical ? 'Критично' : 'Предупреждение';
+      const message = critical
+        ? 'Критическое событие: Объект X превысил порог.'
+        : 'Предупреждение: Объект Y приближается к порогу.';
+
+      const now = new Date();
+      const time = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+      events.unshift({ time, object: critical ? 'Объект X' : 'Объект Y', value, status });
+      if (events.length > 10) events.pop();
+      renderEvents();
+
+      addLog(message);
+      showToast(message, critical);
+      flashAlert();
+      pulseAlert();
+
+      if (currentMode === 'low-vision') safeVibrate();
+      if (currentMode !== 'hard-hearing') playBeep();
+    }
+
+    function showPage(pageId) {
+      currentPage = pageId;
+      pages.forEach(page => page.classList.toggle('active', page.id === pageId));
+      navButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.page === pageId));
+      pageTitle.textContent = pageMeta[pageId].title;
+      pageSubtitle.textContent = pageMeta[pageId].subtitle;
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.body.classList.remove('low-vision', 'hard-hearing');
+
+      document.getElementById('modeBase').classList.remove('primary');
+      document.getElementById('modeLowVision').classList.remove('primary');
+      document.getElementById('modeHardHearing').classList.remove('primary');
+
+      if (mode === 'base') {
+        document.getElementById('modeBase').classList.add('primary');
+        contrastState.textContent = 'Выкл';
+        contrastState.className = 'chip warn';
+        currentModeLabel.textContent = 'Обычный';
+      }
+
+      if (mode === 'low-vision') {
+        document.body.classList.add('low-vision');
+        document.getElementById('modeLowVision').classList.add('primary');
+        contrastState.textContent = 'Вкл';
+        contrastState.className = 'chip ok';
+        currentModeLabel.textContent = 'Слабовидящие';
+        addLog('Включён режим для слабовидящих: высокий контраст, крупный шрифт, вибрация.');
+      }
+
+      if (mode === 'hard-hearing') {
+        document.body.classList.add('hard-hearing');
+        document.getElementById('modeHardHearing').classList.add('primary');
+        contrastState.textContent = 'Базовый';
+        contrastState.className = 'chip warn';
+        currentModeLabel.textContent = 'Слабослышащие';
+        addLog('Включён режим для слабослышащих: звук отключён, активны визуальные уведомления.');
+      }
+
+      updateSoundUI();
+      renderChart();
+    }
+
+    document.getElementById('toggleSound').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      updateSoundUI();
+      addLog(`Пользователь ${soundEnabled ? 'включил' : 'отключил'} звук.`);
+    });
+
+    document.getElementById('simulateWarning').addEventListener('click', () => triggerEvent('warning'));
+    document.getElementById('simulateCritical').addEventListener('click', () => triggerEvent('critical'));
+
+    document.getElementById('modeBase').addEventListener('click', () => setMode('base'));
+    document.getElementById('modeLowVision').addEventListener('click', () => setMode('low-vision'));
+    document.getElementById('modeHardHearing').addEventListener('click', () => setMode('hard-hearing'));
+
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => showPage(btn.dataset.page));
+    });
+
+    quickButtons.forEach(btn => {
+      btn.addEventListener('click', () => showPage(btn.dataset.page));
+    });
+
+    document.getElementById('periodSelect').addEventListener('change', (e) => {
+      const map = {
+        today: 'Сегодня',
+        week: 'Неделя',
+        month: 'Месяц'
+      };
+      periodLabel.textContent = map[e.target.value] || 'Сегодня';
+      addLog(`Изменён период отображения: ${periodLabel.textContent}.`);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '1') setMode('base');
+      if (e.key === '2') setMode('low-vision');
+      if (e.key === '3') setMode('hard-hearing');
+      if (e.key === 'w' || e.key === 'W') triggerEvent('warning');
+      if (e.key === 'c' || e.key === 'C') triggerEvent('critical');
+      if (e.key === 'm' || e.key === 'M') showPage('metricsPage');
+      if (e.key === 'e' || e.key === 'E') showPage('eventsPage');
+      if (e.key === 'a' || e.key === 'A') showPage('accessibilityPage');
+      if (e.key === 'o' || e.key === 'O') showPage('overviewPage');
+      if (e.key === 'Escape') subtitleBox.textContent = 'Последнее сообщение очищено клавишей Escape.';
+    });
+
+    renderChart();
+    renderMetricTable();
+    renderEvents();
+    renderLogs();
+    updateSoundUI();
+    showPage('overviewPage');
+    addLog('Дашборд загружен. Теперь меню открывает отдельные экраны, а не один длинный блок.');
+  </script>
+</body>
+</html>
